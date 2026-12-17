@@ -1,0 +1,82 @@
+{
+  "skills": {
+    "animate": {
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "computedHash": "5aaabe90aed10d2d3b0863e55aa97771454848e14ec9b6963923332facb06f5f",
+      "skillPath": "skills/animate/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "copy-editing": {
+      "commit": "90606af73c0848bc7d86e011a2e305c83961e0b3",
+      "computedHash": "f419f842fb99de48fbc60d5b0105608c44e1f5a0cd7bff6e13785055bc1a4c30",
+      "skillPath": "skills/copy-editing/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "copywriting": {
+      "commit": "90606af73c0848bc7d86e011a2e305c83961e0b3",
+      "computedHash": "2446a866518cae9503a96bb691c7233521bb99d0fc54b33a18d8bd8c4555609b",
+      "skillPath": "skills/copywriting/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "cro": {
+      "commit": "90606af73c0848bc7d86e011a2e305c83961e0b3",
+      "computedHash": "1a0bee77286904e873563a1e2a15a2a98a4f7a73c317aa2dae779bbe257fbe86",
+      "skillPath": "skills/cro/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "direction-picker": {
+      "commit": "a23b2a34d55db8ffc1159d877993c630c1f55f5f",
+      "computedHash": "390470cf9daf90a85518af528fba7cb273cc579756871552facdd965c3eca3f4",
+      "skillPath": "plugins/_official/atoms/direction-picker/SKILL.md",
+      "source": "nexu-io/open-design",
+      "sourceType": "github"
+    },
+    "discovery-question-form": {
+      "commit": "a23b2a34d55db8ffc1159d877993c630c1f55f5f",
+      "computedHash": "7dabc8d920bf063728540a9c743cacc382c849ef89db058a3db1f90145073359",
+      "skillPath": "plugins/_official/atoms/discovery-question-form/SKILL.md",
+      "source": "nexu-io/open-design",
+      "sourceType": "github"
+    },
+    "frontend-design": {
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "od-default": {
+      "commit": "a23b2a34d55db8ffc1159d877993c630c1f55f5f",
+      "computedHash": "883d95ee0cc58b94d6c2f883c7da67e6913b4b8ee05c1c5bdc3ae1f726339391",
+      "skillPath": "plugins/_official/scenarios/od-default/SKILL.md",
+      "source": "nexu-io/open-design",
+      "sourceType": "github"
+    },
+    "product-marketing": {
+      "commit": "90606af73c0848bc7d86e011a2e305c83961e0b3",
+      "computedHash": "c1106720e3d801e9b731110ef22e7b1b055f65a4de32136762683307a74707bc",
+      "skillPath": "skills/product-marketing/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "refine-critique-loop": {
+      "commit": "a23b2a34d55db8ffc1159d877993c630c1f55f5f",
+      "computedHash": "0de543c81bf88f045f6d9a584c7c6e31a2c2078d0edd1f96c6ac894c89324518",
+      "skillPath": "plugins/spec/examples/refine-critique-loop/SKILL.md",
+      "source": "nexu-io/open-design",
+      "sourceType": "github"
+    },
+    "web-prototype": {
+      "commit": "a23b2a34d55db8ffc1159d877993c630c1f55f5f",
+      "computedHash": "7eabb6de4ab65f2bc0e9e3eee8426300db93f8fe901ed1e549fb73a3830fd60a",
+      "skillPath": "design-templates/web-prototype/SKILL.md",
+      "source": "nexu-io/open-design",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

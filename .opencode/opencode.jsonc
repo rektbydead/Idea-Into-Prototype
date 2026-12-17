@@ -1,0 +1,12 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "orchestrator",
+  "mcp": {
+    "servers": {
+      "open-design": {
+        "type": "local",
+        "command": ["node", "scripts/od-mcp.mjs"]
+      }
+    }
+  }
+}
