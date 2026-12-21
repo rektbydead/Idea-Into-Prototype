@@ -96,7 +96,8 @@ ideas/<slug>/
    marketing skills improve copy and conversion. None of them may change an
    approved idea's scope. Implementers never edit `prototype/index.html`
    directly: they commission the change in OpenDesign and the orchestrator
-   saves the resulting artifact.
+   saves the resulting artifact. Approved ideas are implemented in waves of at
+   most three that share a flow or screen.
 9. **Language.** Repository docs and generated artifacts are written in English.
 10. **Prototype output.** A self-contained HTML file that opens in a browser
     without a build step or network access.
@@ -132,6 +133,7 @@ node scripts/round.mjs init --idea <slug> --round 01
 node scripts/round.mjs tally-ideas --idea <slug> --round 01
 node scripts/round.mjs expansion-queue --idea <slug> --round 01
 node scripts/round.mjs tally-approvals --idea <slug> --round 01
+node scripts/round.mjs implementation-queue --idea <slug> --round 01
 node scripts/round.mjs validate --idea <slug> --round 01
 node scripts/round.mjs status --idea <slug>
 node scripts/round.mjs finalize --idea <slug> --round 01

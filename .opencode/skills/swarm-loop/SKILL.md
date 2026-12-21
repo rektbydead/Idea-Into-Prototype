@@ -28,6 +28,7 @@ ideas/<slug>/
     expanded/<I-XXX>.json    autonomous brainstorming
     votes/<persona>.json     20 vote reports
     votes-approvals.json     deterministic approval tally
+    waves.json               approved ideas grouped into implementation waves
     decisions.json           what passed, what was held, dissent
     implementation/<I-XXX>.json
     validation.json          prototype gate + recon after
@@ -63,7 +64,8 @@ The user sees one line per phase at most, for example
 | Expansion | `idea-expander` subagents, batches of 10 | every passed idea has an expanded JSON file |
 | Vote | 20 `panelist` subagents, parallel | 20 vote reports saved |
 | Approval tally | `node scripts/round.mjs tally-approvals` | every idea has `approved`, `rejected` or `hold` |
-| Implement | `implementer` subagents, one at a time through OpenDesign | each approved idea has an implementation note |
+| Implementation queue | `node scripts/round.mjs implementation-queue` | `waves.json` groups approved ideas by flow or screen, max 3 per wave |
+| Implement | `implementer` subagents, one wave at a time through OpenDesign | each approved idea has an implementation note |
 | Validate | orchestrator | `validation.json` is schema-valid and the prototype gate passes |
 | Finalize | `node scripts/round.mjs finalize` | state and history updated, round committed |
 
@@ -131,8 +133,9 @@ Concept: <path> | Business: <path> | Recon: <path>
 Schema: templates/expansion.schema.json
 Write each: rounds/<NN>/expanded/<I-XXX>.json
 
-Follow the idea-expansion skill. Return one envelope receipt per idea, or one
-receipt listing every path in ids.
+Follow the idea-expansion skill. Always fill `flow` and `screens`, they group
+the implementation waves. Return one envelope receipt per idea, or one receipt
+listing every path in ids.
 ```
 
 Vote:
@@ -150,21 +153,26 @@ Approve or reject each idea, score 1-5, flag harm to a segment you represent.
 Do not read another voter's output. Return only the envelope receipt.
 ```
 
-Implementation:
+Implementation wave:
 
 ```text
-Round <NN>. Implement approved idea <I-XXX>.
+Round <NN>. Implement wave <W-01> (<key>): <I-XXX, I-YYY, I-ZZZ>.
 
-Idea: <expanded path>
-Decision: approved in <votes-approvals.json path>
-Concept: <concept path> | Business: <product-marketing path>
+Ideas (JSON): <expanded paths>
+Approved in: <votes-approvals.json path>
+Waves: <waves.json path>
+Concept excerpt: <the screens and states involved>
+Design system: <project path or tokens file>
 OpenDesign project: <ideas/slug>
 Schema: templates/implementation.schema.json
-Write: rounds/<NN>/implementation/<I-XXX>.json
+Write one note per idea: rounds/<NN>/implementation/<I-XXX>.json
 
-Load opendesign-prototype. Never edit prototype/index.html yourself: make the
-change inside OpenDesign and report the project, runId and previewUrl.
-Return only the envelope receipt.
+Load refine-critique-loop (od-default only as fallback). Keep the design system
+and direction already in the project: do not re-pick them. Make the changes
+inside OpenDesign, never in prototype/index.html. Poll get_run every 30-60s;
+never cancel or relaunch. Record polls, durationMs, runId and previewUrl in
+every note. If one idea is blocked, continue with the others and mark it
+blocked with the missing piece. Return one envelope receipt per wave.
 ```
 
 ## Majority rule
@@ -184,20 +192,33 @@ a `hold`.
 
 ## Implementation rules
 
-- Only `approved` ideas, one implementer at a time. OpenDesign has one project
-  per idea and one artifact, so parallel implementers would collide.
+- Build the waves first: `node scripts/round.mjs implementation-queue`. It groups
+  approved ideas by `flow` (or the first screen) with at most three ideas per
+  wave and respects dependencies.
+- Only `approved` ideas, one wave at a time. OpenDesign has one project per idea
+  and one artifact, so parallel waves would collide.
+- The wave prompt is lean: idea JSON, concept excerpt, design-system path, the
+  screens and states involved, acceptance criteria. No full recon, no full
+  marketing doc, no pasted artifact. Pass paths, not contents.
+- Keep the project and the visual direction already chosen. Load
+  `refine-critique-loop` for targeted patches; `od-default` is only a fallback.
+  Do not re-run `direction-picker` unless the direction is genuinely unresolved.
+- Poll `get_run` every 30-60 seconds. Never cancel a run the user did not ask to
+  cancel, never relaunch it, and reuse the same `requestId` after a timeout.
 - The implementer commissions the change in OpenDesign. The orchestrator pulls
-  the result with `get_artifact` and writes `prototype/index.html`; no agent
-  edits that file directly.
-- The implementer writes `implementation/<I-XXX>.json` with the OpenDesign
-  project, run ID, preview URL, files changed, checks and a `conceptEntry`.
+  the result with `get_artifact` once per wave and writes `prototype/index.html`;
+  no agent edits that file directly.
+- The implementer writes one `implementation/<I-XXX>.json` per idea with the
+  shared OpenDesign `runId`, the `wave`, `polls`, `durationMs`, checks and a
+  `conceptEntry`.
 - The orchestrator appends `conceptEntry` to `concept.md` and updates
   `product-marketing.md` when the business framing changes.
-- After implementation, run recon into `recon-after` and write
-  `validation.json` (`templates/validation.schema.json`). A new axe violation,
-  console error, broken link, overflow or missing alt is a regression: record
-  it and feed it to the next round.
-- If an idea is `blocked`, keep the note and move on. Do not fake the change.
+- After a wave, run recon into `recon-after` and write `validation.json`
+  (`templates/validation.schema.json`) when the round is done. A new axe
+  violation, console error, broken link, overflow or missing alt is a
+  regression: record it and feed it to the next round.
+- If an idea is `blocked`, keep the note and continue with the rest of the wave.
+  Do not fake the change.
 
 ## Finalize and commit
 

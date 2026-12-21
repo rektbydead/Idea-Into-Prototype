@@ -18,6 +18,12 @@
     "ideaId": { "type": "string", "pattern": "^I-[0-9]{3}$" },
     "title": { "type": "string", "minLength": 5, "maxLength": 120 },
     "originalIdea": { "type": "string" },
+    "flow": { "type": "string", "description": "User flow this idea belongs to, e.g. checkout." },
+    "screens": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Screens or components the idea touches; used to group implementation waves."
+    },
     "whoItServes": { "type": "string", "minLength": 3 },
     "whoItExcludes": { "type": "string" },
     "problem": { "type": "string", "minLength": 10 },

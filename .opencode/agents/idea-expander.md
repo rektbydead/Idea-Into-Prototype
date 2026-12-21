@@ -41,6 +41,7 @@ There is no user to answer questions in this phase.
    `templates/expansion.schema.json`:
 
    - `ideaId`, `title`, `originalIdea`
+   - `flow`, `screens[]` (used to group implementation waves)
    - `whoItServes`, `whoItExcludes`
    - `problem`, `evidence[]`
    - `options[]`: `{ name, tradeoff, recommended }`

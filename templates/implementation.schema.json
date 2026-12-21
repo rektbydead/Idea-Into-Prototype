@@ -7,6 +7,7 @@
   "required": ["ideaId", "status", "opendesign", "filesChanged", "whatChanged", "checks"],
   "properties": {
     "ideaId": { "type": "string", "pattern": "^I-[0-9]{3}$" },
+    "wave": { "type": "string", "description": "Implementation wave, e.g. W-01. Ideas in one wave share the OpenDesign run." },
     "status": { "enum": ["implemented", "partial", "blocked"] },
     "opendesign": {
       "type": "object",
@@ -15,7 +16,9 @@
         "project": { "type": "string", "minLength": 1 },
         "runId": { "type": "string" },
         "previewUrl": { "type": "string" },
-        "artifactPath": { "type": "string" }
+        "artifactPath": { "type": "string" },
+        "polls": { "type": "integer", "minimum": 0 },
+        "durationMs": { "type": "integer", "minimum": 0 }
       }
     },
     "filesChanged": {

@@ -8,6 +8,7 @@ const USAGE = `Usage:
   node scripts/round.mjs tally-ideas     --idea <slug> --round <NN>
   node scripts/round.mjs expansion-queue --idea <slug> --round <NN>
   node scripts/round.mjs tally-approvals --idea <slug> --round <NN>
+  node scripts/round.mjs implementation-queue --idea <slug> --round <NN>
   node scripts/round.mjs validate        --idea <slug> --round <NN>
   node scripts/round.mjs status          --idea <slug>
   node scripts/round.mjs finalize        --idea <slug> --round <NN> [--no-commit] [--push]
@@ -196,6 +197,97 @@ switch (command) {
     break;
   }
 
+  case 'implementation-queue': {
+    requireRound();
+    const approvals = readApprovals();
+    const approved = approvals.ranked.filter((entry) => entry.decision === 'approved');
+    const expansions = new Map();
+    for (const entry of approved) {
+      expansions.set(entry.id, readJson(join(roundDir, 'expanded', `${entry.id}.json`), null));
+    }
+    const approvedIds = new Set(approved.map((entry) => entry.id));
+    const keyOf = (id) => {
+      const expansion = expansions.get(id);
+      return expansion?.flow || expansion?.screens?.[0] || 'unassigned';
+    };
+    const depsOf = (id) =>
+      (expansions.get(id)?.dependencies ?? [])
+        .map(String)
+        .filter((dep) => /^I-[0-9]{3}$/.test(dep) && approvedIds.has(dep));
+
+    const waves = [];
+    const waveIndex = new Map();
+    const placed = new Map();
+    const maxPerWave = 3;
+    const dependencyDeferred = [];
+    const pending = approved.map((entry) => entry.id);
+
+    const place = (id, force = false) => {
+      const deps = depsOf(id);
+      const ready = deps.every((dep) => placed.has(dep));
+      if (!ready && !force) return false;
+      const minIndex = deps.reduce((min, dep) => Math.max(min, waveIndex.get(dep) + 1), 0);
+      const key = keyOf(id);
+      let wave = waves.find(
+        (entry, index) => entry.key === key && entry.ideas.length < maxPerWave && index >= minIndex,
+      );
+      if (!wave) {
+        wave = { wave: `W-${String(waves.length + 1).padStart(2, '0')}`, key, ideas: [] };
+        waves.push(wave);
+        waveIndex.set(wave.wave, waves.length - 1);
+      }
+      wave.ideas.push(id);
+      placed.set(id, wave.wave);
+      if (!ready) dependencyDeferred.push(id);
+      return true;
+    };
+
+    let progress = true;
+    while (pending.length && progress) {
+      progress = false;
+      for (let index = 0; index < pending.length; index += 1) {
+        if (place(pending[index])) {
+          pending.splice(index, 1);
+          index -= 1;
+          progress = true;
+        }
+      }
+    }
+    for (const id of pending.splice(0)) place(id, true);
+
+    const output = {
+      round: roundNumber,
+      generatedAt: new Date().toISOString(),
+      maxPerWave,
+      waves: waves.map((entry) => ({
+        ...entry,
+        entries: entry.ideas.map((id) => {
+          const expansion = expansions.get(id) ?? {};
+          return {
+            ideaId: id,
+            title: expansion.title ?? id,
+            flow: expansion.flow ?? null,
+            screens: expansion.screens ?? [],
+          };
+        }),
+      })),
+      dependencyDeferred,
+      skipped: approvals.ranked
+        .filter((entry) => entry.decision !== 'approved')
+        .map((entry) => ({ id: entry.id, decision: entry.decision })),
+    };
+    writeJson(join(roundDir, 'waves.json'), output);
+    console.log(
+      waves.length
+        ? `Waves (${round}): ${waves.map((entry) => `${entry.wave} [${entry.key}] ${entry.ideas.join(' ')}`).join('; ')}`
+        : `Waves (${round}): none`,
+    );
+    if (dependencyDeferred.length) {
+      console.log(`Dependency deferred: ${dependencyDeferred.join(' ')}`);
+    }
+    break;
+  }
+
   case 'validate': {
     requireRound();
     const checks = [
@@ -263,6 +355,8 @@ switch (command) {
     const approved = approvals.ranked.filter((entry) => entry.decision === 'approved');
     const hold = approvals.ranked.filter((entry) => entry.decision === 'hold');
     const rejected = approvals.ranked.filter((entry) => entry.decision === 'rejected');
+    const wavePlan = readJson(join(roundDir, 'waves.json'), null);
+    const waves = (wavePlan?.waves ?? []).map(({ wave, key, ideas }) => ({ wave, key, ideas }));
     const entry = {
       round: roundNumber,
       at: new Date().toISOString(),
@@ -270,6 +364,7 @@ switch (command) {
       hold: hold.map((item) => item.id),
       rejected: rejected.map((item) => item.id),
       implemented,
+      waves,
       decision: `round ${round} closed`,
     };
 
@@ -280,6 +375,7 @@ switch (command) {
       hold: hold.map(pick),
       rejected: rejected.map(pick),
       dissent: hold.map((item) => ({ id: item.id, harmNotes: item.harmNotes })),
+      waves,
     });
 
     const history = readJson(historyPath, []);

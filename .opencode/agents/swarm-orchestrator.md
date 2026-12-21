@@ -143,19 +143,25 @@ tally again. Never implement a `hold`.
 
 ### 5. Implement
 
-Implement approved ideas **one at a time**, in rank order. Spawn one
-`implementer` per idea:
+Run `node scripts/round.mjs implementation-queue --idea <slug> --round <NN>`.
+It groups approved ideas by flow or screen, at most three per wave, and writes
+`waves.json`. Implement **one wave at a time**, in wave order. Spawn one
+`implementer` per wave:
 
-- It reads the expanded JSON, `decisions.json` and `concept.md`.
-- It makes the change **inside OpenDesign** (idea project, passed explicitly)
-  and never edits `prototype/index.html`.
-- It writes `rounds/<NN>/implementation/<I-XXX>.json` with the project, run ID,
-  preview URL and checks, then returns an envelope.
+- It reads the wave, the expanded JSON, `decisions.json` and `concept.md`.
+- It makes the changes **inside OpenDesign** (idea project, passed explicitly),
+  in one run, and never edits `prototype/index.html`.
+- It keeps the existing design system and direction, loads
+  `refine-critique-loop` (not the whole skill chain), and polls every 30-60s
+  without cancelling or relaunching.
+- It writes one `rounds/<NN>/implementation/<I-XXX>.json` per idea with the
+  shared run ID, `wave`, `polls`, `durationMs` and checks, then returns an
+  envelope.
 
-When the run finishes, you pull the artifact with `get_artifact` and save it to
-`prototype/index.html`, then append the `conceptEntry` to `concept.md` if the
-implementer did not. Wait for each idea before starting the next: the shared
-project and artifact would collide.
+When the run finishes, you pull the artifact with `get_artifact` once and save
+it to `prototype/index.html`, then append the `conceptEntry` to `concept.md` if
+the implementer did not. Wait for each wave before starting the next. If an
+idea is `blocked`, the wave continues with the rest.
 
 If an approved idea needs alternatives before implementation, use
 `solution-generation` first and let the panel vote on the options.

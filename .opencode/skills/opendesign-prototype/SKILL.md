@@ -48,14 +48,27 @@ Two phases use this skill:
 
 - **Bootstrap (`prototype-builder`)** - builds the first prototype. It may save
   the artifact to `ideas/<slug>/prototype/index.html` itself.
-- **Swarm (`implementer`)** - improves one approved idea. It never edits
-  `prototype/index.html` directly. It commissions the change in the idea's
-  OpenDesign project, records the project, run ID and preview URL in
-  `rounds/<NN>/implementation/<I-XXX>.json`, and returns the envelope. The
-  orchestrator pulls the artifact with `get_artifact` and writes the file.
+- **Swarm (`implementer`)** - improves one approved **wave** of at most three
+  ideas. It never edits `prototype/index.html` directly. It commissions the
+  change in the idea's OpenDesign project, records the project, run ID, preview
+  URL, polls and duration in `rounds/<NN>/implementation/<I-XXX>.json`, and
+  returns the envelope. The orchestrator pulls the artifact with `get_artifact`
+  once per wave and writes the file.
 
-One OpenDesign project per idea means one implementer at a time: parallel
-writers would overwrite each other.
+One OpenDesign project per idea means one wave at a time: parallel writers
+would overwrite each other.
+
+## Lean swarm context
+
+For an implementation wave, send only what the run needs: the idea JSON, the
+concept excerpt for the screens and states involved, the design-system path,
+the acceptance criteria and the project name. Pass paths instead of file
+contents. Keep the existing design system and direction; load
+`refine-critique-loop` for targeted patches and use `od-default` only as a
+fallback.
+
+Poll `get_run` every 30-60 seconds. Never cancel or relaunch a run the user did
+not ask to cancel, and reuse the same `requestId` after a timeout.
 
 ## Daemon discovery and project isolation
 
