@@ -35,12 +35,12 @@ a stakeholder competence, so the feedback is both diverse and grounded.
 
 Keep the 20 archetypes. When an idea targets another country or audience,
 replace regions, religions, languages and migration patterns using the ICP in
-`product-marketing.md`. Document the swap in `ideas/<slug>/panel.md`.
+`product-marketing.md`. Document the swap in `ideas/<slug>/panel.json`.
 
 ## Technical depth
 
 Before round 1 the swarm orchestrator asks how technically deep the panel
-should be, and records the answer in `ideas/<slug>/panel.md`:
+should be, and records the answer in `ideas/<slug>/panel.json`:
 
 | Mix | Professional competences | Best for |
 | --- | --- | --- |

@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "validation.schema.json",
+  "title": "Swarm round validation",
+  "description": "Prototype gate result plus the recon after implementation.",
+  "type": "object",
+  "required": ["round", "prototypeGate", "reconAfter", "decision"],
+  "properties": {
+    "round": { "type": "integer", "minimum": 1 },
+    "prototypeGate": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["item", "status"],
+        "properties": {
+          "item": { "type": "string" },
+          "status": { "enum": ["pass", "fail", "na", "waived"] },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "browserCheck": {
+      "type": "object",
+      "properties": {
+        "checked": { "type": "boolean" },
+        "notes": { "type": "string" }
+      }
+    },
+    "reconAfter": {
+      "type": "object",
+      "required": ["path", "regressions"],
+      "properties": {
+        "path": { "type": "string" },
+        "regressions": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "decision": { "enum": ["pass", "fail"] },
+    "followUps": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

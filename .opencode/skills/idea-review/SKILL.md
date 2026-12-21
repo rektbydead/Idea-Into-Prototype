@@ -17,13 +17,13 @@ Read, in this order:
 1. `ideas/<slug>/design.md` (or `concept.md` after the first integration).
 2. `ideas/<slug>/product-marketing.md`, if it exists.
 3. `ideas/<slug>/concept.md`, if it exists.
-4. Previous rounds' `problems.md` and `votes-problems.json`, to know what is
+4. Previous rounds' `decisions.json` and `votes-problems.json`, to know what is
    already resolved.
 
 ## Roster
 
 Use every persona in `personas/evaluators/` by default (six). The orchestrator
-may add or remove personas per round, but must record why in `history.md`.
+may add or remove personas per round, but must record why in `history.json`.
 
 ## Spawning
 
@@ -43,7 +43,9 @@ Already resolved problems (do not re-raise without new evidence):
 - <P-001 title> ...
 
 Output: one JSON object matching templates/problem.schema.json.
-Return the JSON only. Do not read other evaluations. Do not write files.
+In swarm mode write it to the path you are given and return only the envelope
+receipt (templates/envelope.schema.json). Return the JSON only. Do not read
+other evaluations.
 ```
 
 ## Output contract
@@ -72,7 +74,9 @@ Each evaluator returns:
 ```
 
 The orchestrator saves each report as
-`rounds/<NN>/evaluations/<persona>.json`. Subagents do not write files.
+`rounds/<NN>/evaluations/<persona>.json`. In swarm mode the agent writes that
+file itself and returns only the envelope receipt; in the legacy pipeline it
+returns the JSON and the orchestrator saves it.
 
 ## Quality bar
 
@@ -86,5 +90,5 @@ The orchestrator saves each report as
 
 ## After the round
 
-Run the tally as described in `consensus-voting`, write `problems.md`, and only
+Run the tally as described in `consensus-voting`, write the tally JSON, and only
 then move to solution generation.

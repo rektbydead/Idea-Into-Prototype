@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "implementation.schema.json",
+  "title": "Idea implementation note",
+  "description": "What an implementer did for one approved idea, with the OpenDesign run that produced it.",
+  "type": "object",
+  "required": ["ideaId", "status", "opendesign", "filesChanged", "whatChanged", "checks"],
+  "properties": {
+    "ideaId": { "type": "string", "pattern": "^I-[0-9]{3}$" },
+    "status": { "enum": ["implemented", "partial", "blocked"] },
+    "opendesign": {
+      "type": "object",
+      "required": ["project"],
+      "properties": {
+        "project": { "type": "string", "minLength": 1 },
+        "runId": { "type": "string" },
+        "previewUrl": { "type": "string" },
+        "artifactPath": { "type": "string" }
+      }
+    },
+    "filesChanged": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "whatChanged": { "type": "string", "minLength": 10 },
+    "conceptEntry": {
+      "type": "string",
+      "description": "Short entry the orchestrator appends to concept.md, marked with the idea ID."
+    },
+    "acceptanceCriteria": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["criterion", "met"],
+        "properties": {
+          "criterion": { "type": "string" },
+          "met": { "type": "boolean" },
+          "why": { "type": "string" }
+        }
+      }
+    },
+    "checks": {
+      "type": "object",
+      "properties": {
+        "browser": { "type": "boolean" },
+        "responsive": { "type": "boolean" },
+        "keyboard": { "type": "boolean" },
+        "reconAfter": { "type": "string" }
+      }
+    },
+    "followUps": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

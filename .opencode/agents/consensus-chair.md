@@ -6,6 +6,9 @@ permissions:
   - action: edit
     resource: "*"
     effect: deny
+  - action: edit
+    resource: "ideas/*/rounds/**"
+    effect: allow
   - action: shell
     resource: "*"
     effect: deny
@@ -36,14 +39,19 @@ problem with different classifications.
 2. Read the votes file, the problem list and any evaluations given to you.
 3. Decide using the documented tie-break order. Do not invent a new criterion.
 4. If two entries are duplicates, say which ID survives and which is merged.
-5. Return a short ruling:
+5. Write the ruling to `rounds/<NN>/chair.json`:
 
-```md
-## Ruling
-- Decision: <what was decided>
-- Rule applied: <tie-break or merge rule>
-- Dissent: <agents and scores that disagreed>
-- Effect: <IDs that change, if any>
+```json
+{
+  "round": 3,
+  "decision": "I-004 survives, I-002 merged into it",
+  "ruleApplied": "tie-break 2: higher impact",
+  "dissent": [{ "agent": "Rita", "score": 2, "reason": "..." }],
+  "effect": ["I-002 -> I-004"]
+}
 ```
+
+6. Return only the envelope receipt (`templates/envelope.schema.json`) with
+   `type: "ruling"`, the path and the ruling in `payload`.
 
 Do not re-score the whole round and do not evaluate the idea itself.

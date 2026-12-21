@@ -27,7 +27,7 @@ Stop       only when the user says stop, running=false or a STOP file exists
 | `recon-analyst` | subagent | Reads the Playwright recon and gives an opinionated, evidence-cited brief of what is missing, weak or risky. |
 | `panelist` | subagent | One of 20 personas; proposes ideas from its background or votes on them. |
 | `idea-expander` | subagent | Deepens a passed idea with autonomous brainstorming, without user input. |
-| `implementer` | subagent | Implements approved ideas in the prototype, concept and business context. |
+| `implementer` | subagent | Implements approved ideas through OpenDesign, in the prototype, concept and business context. |
 | `consensus-chair` | subagent | Resolves ties and classification conflicts only; records dissent. |
 | `prototype-builder` | subagent | Builds the first full HTML prototype with OpenDesign and design skills. |
 | `solution-generator` | subagent | Proposes alternatives when an approved idea needs options. |
@@ -39,26 +39,29 @@ Every run lives in its own folder:
 
 ```text
 ideas/<slug>/
-  idea.md  design.md  product-marketing.md  state.json
-  concept.md  history.md  panel.md
+  idea.md  design.md  product-marketing.md  concept.md  state.json
+  panel.json  history.json
   rounds/<NN>/
-    recon/                 recon.json, recon.md, recon-opinion.json, screenshots, a11y
+    round.json             status of this round
+    recon/                 recon.json, recon-opinion.json, screenshots, a11y
     ideas/<persona>.json   20 idea reports
     votes-ideas.json       idea tally with I-### IDs
-    expanded/<I-XXX>.md    autonomous brainstorming
+    expanded/<I-XXX>.json  autonomous brainstorming
     votes/<persona>.json   20 vote reports
     votes-approvals.json   approval tally
-    decisions.md
-    implementation/<I-XXX>.md
-    validation.md
+    decisions.json
+    implementation/<I-XXX>.json
+    validation.json
     recon-after/           recon after implementation
   prototype/index.html
 ```
 
 - `concept.md` is the single source of truth for the current version of the idea.
-- `history.md` is append-only: one entry per round with decisions and changes.
-- `panel.md` records the 20 personas used, the technical-depth mix chosen at
+- `history.json` is append-only: one entry per round with decisions and changes.
+- `panel.json` records the 20 personas used, the technical-depth mix chosen at
   the start and any market adaptation.
+- Round artifacts are JSON only. `recon.md` is an optional byproduct of
+  `scripts/recon.mjs`; `recon.json` is the contract.
 - Never edit files inside another idea's folder.
 
 ## Non-negotiable rules
@@ -68,7 +71,13 @@ ideas/<slug>/
    never another voter's ballot.
 2. **Structured output.** Findings follow `templates/problem.schema.json`,
    proposals follow `templates/solution.schema.json`, panel ideas follow
-   `templates/idea.schema.json` and votes follow `templates/vote.schema.json`.
+   `templates/idea.schema.json`, votes follow `templates/vote.schema.json`,
+   expansions follow `templates/expansion.schema.json`, implementation notes
+   follow `templates/implementation.schema.json` and round validation follows
+   `templates/validation.schema.json`. Between agents every message is JSON: an
+   agent writes its report file and returns only an envelope receipt
+   (`templates/envelope.schema.json`) with the path, status and IDs. No prose,
+   no markdown mirrors.
 3. **Evidence.** Every finding or idea cites the artifact (file and section) it
    comes from. No invented facts, users, quotes or metrics.
 4. **Stable IDs.** Reuse an existing problem or idea ID when a finding is about
@@ -85,7 +94,9 @@ ideas/<slug>/
 8. **Prototype precedence.** The OpenDesign design system is authoritative for
    visual identity. `frontend-design` critiques, `animate` handles motion,
    marketing skills improve copy and conversion. None of them may change an
-   approved idea's scope.
+   approved idea's scope. Implementers never edit `prototype/index.html`
+   directly: they commission the change in OpenDesign and the orchestrator
+   saves the resulting artifact.
 9. **Language.** Repository docs and generated artifacts are written in English.
 10. **Prototype output.** A self-contained HTML file that opens in a browser
     without a build step or network access.
@@ -97,13 +108,17 @@ ideas/<slug>/
     carries a stakeholder competence. They are lenses, not stereotypes, and
     their output is never presented as user research. Before round 1 the
     orchestrator asks the user how technically deep the panel should be
-    (representative, hybrid or technical) and records the choice in `panel.md`;
+    (representative, hybrid or technical) and records the choice in
+    `panel.json`;
     the diversity coverage rules always survive that choice.
 13. **Skills first.** Before a phase, load the skill mapped to it in the table
-    below. If no existing skill fits, record why in `history.md` before
+    below. If no existing skill fits, record why in `history.json` before
     improvising.
 14. **Stop only on the user.** Swarm mode has no maximum round. It stops on the
     user's instruction, `state.json.running = false` or a `STOP` file.
+15. **Commits.** Every round ends with `node scripts/round.mjs finalize`, which
+    closes the round, updates `state.json` and `history.json` and commits the
+    idea folder. Push only when the user asks.
 
 ## Commands
 
@@ -113,21 +128,23 @@ npm run check:setup      # diagnose the setup without installing anything
 
 node scripts/new-idea.mjs "<Idea name>"
 
+node scripts/round.mjs init --idea <slug> --round 01
+node scripts/round.mjs tally-ideas --idea <slug> --round 01
+node scripts/round.mjs expansion-queue --idea <slug> --round 01
+node scripts/round.mjs tally-approvals --idea <slug> --round 01
+node scripts/round.mjs validate --idea <slug> --round 01
+node scripts/round.mjs status --idea <slug>
+node scripts/round.mjs finalize --idea <slug> --round 01
+
+node scripts/validate.mjs --schema templates/idea.schema.json \
+  --input ideas/<slug>/rounds/01/ideas
+
 node scripts/recon.mjs --target ideas/<slug>/prototype \
   --out ideas/<slug>/rounds/01/recon \
   --previous ideas/<slug>/rounds/00/recon
 
 node scripts/consensus.mjs problems \
   --input ideas/<slug>/rounds/01/evaluations --out ideas/<slug>/rounds/01/votes-problems.json
-
-node scripts/consensus.mjs ideas \
-  --input ideas/<slug>/rounds/01/ideas --out ideas/<slug>/rounds/01/votes-ideas.json
-
-node scripts/consensus.mjs approvals \
-  --input   ideas/<slug>/rounds/01/votes \
-  --catalog ideas/<slug>/rounds/01/votes-ideas.json \
-  --out     ideas/<slug>/rounds/01/votes-approvals.json \
-  --quorum 14 --threshold 3.5
 ```
 
 On Windows, if PowerShell blocks `npm`/`npx`, use `npm.cmd` / `npx.cmd` (or change

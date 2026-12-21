@@ -9,6 +9,8 @@
     "check:setup": "node scripts/setup.mjs --check",
     "recon": "node scripts/recon.mjs",
     "consensus": "node scripts/consensus.mjs",
+    "round": "node scripts/round.mjs",
+    "validate": "node scripts/validate.mjs",
     "scaffold": "node scripts/new-idea.mjs"
   },
   "engines": {

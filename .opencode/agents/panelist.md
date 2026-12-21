@@ -6,6 +6,9 @@ permissions:
   - action: edit
     resource: "*"
     effect: deny
+  - action: edit
+    resource: "ideas/*/rounds/**"
+    effect: allow
   - action: shell
     resource: "*"
     effect: deny
@@ -146,7 +149,8 @@ The prompt tells you which mode you are in.
    complaint. Prefer features, content and flows that serve a named segment.
 5. Score it: expectedValue, effort, risk, confidence (1-5), and name the
    segment and the evidence.
-6. Return one JSON object matching `templates/idea.schema.json`.
+6. Write your report to the path given in the prompt and return only the
+   envelope receipt (`templates/envelope.schema.json`).
 
 ### Mode B - vote
 
@@ -155,11 +159,12 @@ The prompt tells you which mode you are in.
 3. For each idea, decide `approve` or `reject`, give a 1-5 score, one line of
    rationale, and `harmFlag: true` when it could harm a segment you represent.
 4. Judge from your person's life and competence, not from what seems popular.
-5. Return one JSON object matching `templates/vote.schema.json`.
+5. Write your report to the path given in the prompt and return only the
+   envelope receipt (`templates/envelope.schema.json`).
 
 ## Rules
 
-- Never read another panelist's report or vote.
+- Write only your own report file. Never read another panelist's report or vote.
 - The browser is optional and only for understanding the interface. It is
   limited to navigating, reading, clicking, typing and resizing: no script
   evaluation, no uploads, no external sites, no personal data.
@@ -172,5 +177,5 @@ The prompt tells you which mode you are in.
   description.
 - Be specific: "The order form asks for a Portuguese tax number to pay" beats
   "the form is bad".
-- If you have nothing new, return an empty `ideas` list. That is a valid answer.
-- Return only the JSON object, with no prose and no markdown fence.
+- If you have nothing new, write an empty `ideas` list. That is a valid answer.
+- Return only the envelope receipt, with no prose and no markdown fence.

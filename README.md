@@ -300,6 +300,8 @@ templates/                    # JSON schemas and artifact skeletons
 scripts/
   setup.mjs                   # one-command environment setup and checks
   new-idea.mjs                # scaffold an idea workspace
+  round.mjs                   # round phases, tallies, validation, state, commit
+  validate.mjs                # JSON schema check for agent reports
   consensus.mjs               # deterministic vote tallying
   recon.mjs                   # Playwright inspection of the static prototype
   od-mcp.mjs                  # OpenDesign MCP wrapper
@@ -316,20 +318,22 @@ ideas/<slug>/
   idea.md                     # raw idea
   design.md                   # approved brief from brainstorming
   product-marketing.md        # positioning, ICP, audience
-  panel.md                    # the 20 personas used, and market adaptation
+  panel.json                  # the 20 personas used, panel mix, market adaptation
   state.json                  # round, running flag, vote config, stop reason
   concept.md                  # living source of truth
-  history.md                  # iteration log
+  history.json                # iteration log (append-only)
   rounds/01/
-    recon/                    # recon.json, recon.md, recon-opinion.json, screenshots, a11y
+    round.json                # round status
+    recon/                    # recon.json, recon-opinion.json, screenshots, a11y
     ideas/                    # one JSON file per panelist
     votes-ideas.json
-    expanded/                 # one markdown file per candidate idea
+    expansion-queue.json
+    expanded/                 # one JSON file per candidate idea
     votes/                    # one JSON ballot per panelist
     votes-approvals.json
-    decisions.md
-    implementation/           # one note per approved idea
-    validation.md
+    decisions.json
+    implementation/           # one JSON note per approved idea
+    validation.json
     recon-after/
   prototype/
     index.html

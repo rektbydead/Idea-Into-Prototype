@@ -71,5 +71,5 @@ The orchestrator saves each report as
 
 ## After
 
-Run the solution tally (`consensus-voting`), then write `decisions.md`. Do not
-integrate a solution that was not selected.
+Run the solution tally (`consensus-voting`), then write the tally to
+`decisions.json`. Do not integrate a solution that was not selected.

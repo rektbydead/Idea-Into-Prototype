@@ -102,15 +102,16 @@ Every observation must be reproducible and cited:
 - exact console message, request URL/status, or screenshot path;
 - the flow that produced it.
 
-Write it in the implementation note or `validation.md`:
+Write it in the implementation note or `validation.json`:
 
-```md
-## Browser check
-
-- Flow: checkout -> submit empty form
-- Result: error state shown; field "Email" has no error message
-- Evidence: console 0 errors; network 0 failures; screenshot 390 `browser/checkout-390.png`
-- Follow-up: add inline validation for Email (new idea for next round)
+```json
+"browserCheck": {
+  "checked": true,
+  "flow": "checkout -> submit empty form",
+  "result": "error state shown; field Email has no error message",
+  "evidence": { "consoleErrors": 0, "networkFailures": 0, "screenshot": "browser/checkout-390.png" },
+  "followUps": ["add inline validation for Email (new idea for next round)"]
+}
 ```
 
 Never write "looks good" without a flow and evidence.

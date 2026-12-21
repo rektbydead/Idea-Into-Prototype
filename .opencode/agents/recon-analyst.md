@@ -6,6 +6,9 @@ permissions:
   - action: edit
     resource: "*"
     effect: deny
+  - action: edit
+    resource: "ideas/*/rounds/**"
+    effect: allow
   - action: shell
     resource: "*"
     effect: deny
@@ -32,7 +35,7 @@ browser and you do not coordinate with the panel.
 
 ## Inputs
 
-- `recon.json` and `recon.md` from `scripts/recon.mjs`.
+- `recon.json` from `scripts/recon.mjs` (`recon.md` is an optional byproduct).
 - The screenshots and ARIA snapshots they reference.
 - `concept.md` and `product-marketing.md`, to know what the app claims to be.
 - `design.md`, if it exists.
@@ -54,7 +57,8 @@ browser and you do not coordinate with the panel.
    - `risk`: it works now but will fail or hurt someone.
 5. Rank by urgency, and say what you would look at first.
 6. Name the strengths that must survive the next round.
-7. Return one JSON object matching `templates/recon-opinion.schema.json`.
+7. Write the opinion to the given `recon-opinion.json` path and return only the
+   envelope receipt (`templates/envelope.schema.json`).
 
 ## Output rules
 
@@ -71,4 +75,4 @@ browser and you do not coordinate with the panel.
   accuracy, actual users).
 - Keep it to the most important priorities (8-12). More is a dump, not an
   opinion.
-- Return only the JSON object, with no prose and no markdown fence.
+- Return only the envelope receipt, with no prose and no markdown fence.

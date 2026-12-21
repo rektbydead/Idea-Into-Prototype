@@ -4,7 +4,7 @@ Two gates: the **concept gate** before prototyping, and the **prototype gate**
 before the run is declared complete.
 
 A gate passes when every required item is checked. An item can be waived only
-with a written reason in `concept.md` or `history.md`.
+with a written reason in `concept.md` or `history.json`.
 
 ## Concept gate
 
@@ -54,14 +54,16 @@ Every round of the continuous swarm passes this before the next round starts:
 - [ ] `recon/recon.json` exists for the current prototype; every page was visited or the failure is recorded.
 - [ ] `recon/recon-opinion.json` exists, is schema-valid, and every priority cites recon evidence.
 - [ ] 20 panel idea reports saved and valid against `templates/idea.schema.json`.
-- [ ] `votes-ideas.json` exists and every passed idea has an expanded file.
+- [ ] `votes-ideas.json` exists and every passed idea has an expanded JSON file (`templates/expansion.schema.json`).
 - [ ] 20 vote reports saved; at least 14 valid votes per idea.
 - [ ] `votes-approvals.json` exists and only `approved` ideas were implemented.
-- [ ] Every approved idea has an implementation note with files changed and checks.
+- [ ] Every approved idea has an implementation note (`templates/implementation.schema.json`) with the OpenDesign project, run ID and checks.
+- [ ] `prototype/index.html` was saved from the OpenDesign artifact; no agent edited it directly.
 - [ ] `concept.md` updated; `product-marketing.md` updated when the idea changes the business framing.
 - [ ] `recon-after` shows no new axe violation, console error, broken link, overflow, missing alt or unnamed control without a recorded follow-up.
-- [ ] Browser check recorded in `validation.md` (or waived with a reason); no new console or network error.
-- [ ] `state.json`, `history.md` and `decisions.md` updated, including dissent and holds.
+- [ ] Browser check recorded in `validation.json` (or waived with a reason); no new console or network error.
+- [ ] `validation.json` is schema-valid and `state.json`, `history.json` and `decisions.json` are updated, including dissent and holds.
+- [ ] `node scripts/round.mjs finalize` ran and committed the round.
 
 ## Final report
 

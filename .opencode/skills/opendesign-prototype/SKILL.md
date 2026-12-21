@@ -28,7 +28,8 @@ If a prerequisite is missing, stop and report it. Do not fake the prototype.
 
 - `ideas/<slug>/concept.md` - approved concept, features and decisions.
 - `ideas/<slug>/product-marketing.md` - positioning, ICP, audience.
-- `ideas/<slug>/decisions.md` files - accepted solutions and their rationale.
+- `ideas/<slug>/rounds/<NN>/decisions.json` - accepted solutions and their
+  rationale.
 
 ## Precedence
 
@@ -40,6 +41,21 @@ If a prerequisite is missing, stop and report it. Do not fake the prototype.
 4. **Marketing skills** - copy and conversion improvements only.
 
 None of them may add, remove or change a feature from the approved concept.
+
+## Implementer handoff
+
+Two phases use this skill:
+
+- **Bootstrap (`prototype-builder`)** - builds the first prototype. It may save
+  the artifact to `ideas/<slug>/prototype/index.html` itself.
+- **Swarm (`implementer`)** - improves one approved idea. It never edits
+  `prototype/index.html` directly. It commissions the change in the idea's
+  OpenDesign project, records the project, run ID and preview URL in
+  `rounds/<NN>/implementation/<I-XXX>.json`, and returns the envelope. The
+  orchestrator pulls the artifact with `get_artifact` and writes the file.
+
+One OpenDesign project per idea means one implementer at a time: parallel
+writers would overwrite each other.
 
 ## Daemon discovery and project isolation
 
@@ -68,7 +84,8 @@ None of them may add, remove or change a feature from the approved concept.
 5. Apply `animate` to transitions that earn their place.
 6. Tighten UI copy with `copywriting` / `copy-editing`; use `cro` on conversion
    screens.
-7. Save the artifact to `ideas/<slug>/prototype/index.html`. Keep it
+7. Save the artifact to `ideas/<slug>/prototype/index.html` (bootstrap), or
+   report the OpenDesign run so the orchestrator saves it (swarm). Keep it
    self-contained: inline CSS/JS, no build step, no required network access.
 8. When browser access is available, run a short smoke test with the
    `browser-verification` skill: open the file, walk one core flow, resize to

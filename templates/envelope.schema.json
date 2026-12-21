@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "envelope.schema.json",
+  "title": "Agent receipt",
+  "description": "The only message a swarm subagent returns: a JSON receipt pointing at the file it wrote. No prose, no markdown.",
+  "type": "object",
+  "required": ["type", "round", "status", "path"],
+  "properties": {
+    "type": {
+      "enum": [
+        "recon-opinion",
+        "idea",
+        "vote",
+        "expansion",
+        "implementation",
+        "validation",
+        "ruling"
+      ]
+    },
+    "round": { "type": "integer", "minimum": 1 },
+    "persona": { "type": "string" },
+    "status": { "enum": ["ok", "repaired", "blocked", "failed"] },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "description": "File the agent wrote, relative to the idea folder."
+    },
+    "ids": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "IDs produced or touched, e.g. I-004."
+    },
+    "codes": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Machine-readable reason codes for blocked or failed."
+    },
+    "notes": { "type": "string" },
+    "payload": {
+      "type": "object",
+      "description": "Only for rulings: the decision fields, also written to the path."
+    }
+  }
+}

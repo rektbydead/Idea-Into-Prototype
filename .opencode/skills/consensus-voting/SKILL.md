@@ -103,13 +103,14 @@ Applied in order, only at the cut line or for duplicates:
 4. Lower `complexity` (solutions) or lower `effort` (ideas).
 5. Lower lexical ID.
 
-The chair writes the ruling to `decisions.md`; it never re-scores the round.
+The chair writes the ruling to `rounds/<NN>/chair.json` (`decisions.json` when
+the orchestrator folds it in); it never re-scores the round.
 
 ## Dissent
 
 Record dissent when an agent scored a passed item below 3, or a rejected item
-above 4. Dissent is information, not a blocker: it goes in `problems.md` /
-`decisions.md` with the agent's persona.
+above 4. Dissent is information, not a blocker: it goes in the tally
+(`decisions.json`) with the agent's persona.
 
 ## Stop criteria
 
@@ -133,6 +134,6 @@ with a different emphasis; never present a stalled round as progress.
 After the tally and the chair ruling:
 
 1. Update `state.json` (`round`, `status`, `history`).
-2. Append a `history.md` entry: round, problems passed, solutions selected,
-   changes to the concept, open questions.
+2. Let `scripts/round.mjs finalize` append the `history.json` entry: round,
+   problems passed, solutions selected, changes to the concept, open questions.
 3. Update `concept.md` before the next evaluation round.

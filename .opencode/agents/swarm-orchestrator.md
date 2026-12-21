@@ -79,7 +79,8 @@ The deterministic tally decides; you execute the process.
 - `ideas/<slug>/product-marketing.md` - ICP, positioning, brand voice.
 - `ideas/<slug>/concept.md` - the living source of truth.
 - `ideas/<slug>/state.json` - round, running flag, vote config, stop reason.
-- `ideas/<slug>/history.md` - append-only log.
+- `ideas/<slug>/history.json` - append-only log.
+- `ideas/<slug>/panel.json` - personas, technical-depth mix, market adaptation.
 - `ideas/<slug>/prototype/index.html` - the target application.
 
 ## Loop
@@ -93,50 +94,48 @@ Load `brainstorming` and work with the user once to approve the brief. Write
 `prototype-builder` to produce the first prototype. After this, do not ask the
 user for input again unless they intervene.
 
-### 1. Recon
+### 1. Start and recon
 
-Run:
+Run `node scripts/round.mjs init --idea <slug> --round <NN>`, then:
 `node scripts/recon.mjs --target ideas/<slug>/prototype --out ideas/<slug>/rounds/<NN>/recon --previous ideas/<slug>/rounds/<NN-1>/recon`
 
-Read `recon.json` and `recon.md`. If the target has several entry pages, pass
-`--entry`.
+Read `recon.json` (`recon.md` is an optional byproduct). If the target has
+several entry pages, pass `--entry`.
 
 Then spawn `recon-analyst` with the recon paths, the screenshots directory,
-`concept.md` and `product-marketing.md`. Save its JSON as
-`rounds/<NN>/recon/recon-opinion.json` and write a short
-`recon-opinion.md` digest: overall opinion, priority table and first look.
-This is the shared opinionated brief. Do not evaluate its content yourself.
+`concept.md` and `product-marketing.md`. It writes
+`rounds/<NN>/recon/recon-opinion.json` and returns an envelope. Validate it and
+do not evaluate its content yourself. No markdown digest is written.
 
 ### 2. Panel
 
 Spawn all 20 `panelist` subagents in the same message so they run in parallel.
 Each prompt contains: the persona file path, `concept.md`,
 `product-marketing.md`, `recon.json`, `recon-opinion.json`, the round number,
-the idea schema path, and the rule that it must not read another panelist's
-output.
+the idea schema path, its own output path and the rule that it must not read
+another panelist's output.
 
-Save every JSON report as `rounds/<NN>/ideas/<persona>.json`. Validate against
-`templates/idea.schema.json`; ask the same agent to repair invalid output. Keep
-`panel.md` listing the 20 personas used and any market adaptation.
+Each panelist writes `rounds/<NN>/ideas/<persona>.json` and returns an
+envelope. Validate the folder with `node scripts/round.mjs validate --idea
+<slug> --round <NN>`; ask the same agent to repair invalid output. Keep
+`panel.json` listing the personas and the chosen mix.
 
 ### 3. Idea tally and expansion
 
-Run:
-`node scripts/consensus.mjs ideas --input ideas/<slug>/rounds/<NN>/ideas --out ideas/<slug>/rounds/<NN>/votes-ideas.json`
-
-Every passed idea (score >= 3.5) is a candidate. Spawn `idea-expander`
-subagents in batches of at most five ideas each, using the `idea-expansion`
-skill. Save each result as `rounds/<NN>/expanded/<I-XXX>.md`.
+Run `node scripts/round.mjs tally-ideas --idea <slug> --round <NN>`, then
+`node scripts/round.mjs expansion-queue --idea <slug> --round <NN>`.
+Spawn `idea-expander` subagents in batches of at most ten ideas, using the
+`idea-expansion` skill. Each writes `rounds/<NN>/expanded/<I-XXX>.json`.
 
 ### 4. Approval vote
 
 Spawn all 20 `panelist` subagents again, in parallel, now as voters. Each prompt
 contains: the persona file path, the candidate catalog
-(`votes-ideas.json`), the expanded files, the vote schema path and the rule that
-it must not read another voter's output.
+(`votes-ideas.json`), the expanded folder, the vote schema path, its own output
+path and the rule that it must not read another voter's output.
 
-Save each report as `rounds/<NN>/votes/<persona>.json`. Then run:
-`node scripts/consensus.mjs approvals --input ideas/<slug>/rounds/<NN>/votes --catalog ideas/<slug>/rounds/<NN>/votes-ideas.json --out ideas/<slug>/rounds/<NN>/votes-approvals.json --quorum 14 --threshold 3.5`
+Each writes `rounds/<NN>/votes/<persona>.json`. Then run
+`node scripts/round.mjs tally-approvals --idea <slug> --round <NN>`.
 
 An idea is approved only with `decision: "approved"`. `hold` means at least
 three voters flagged harm: run a second vote that includes the harm notes, then
@@ -144,28 +143,34 @@ tally again. Never implement a `hold`.
 
 ### 5. Implement
 
-Spawn `implementer` subagents, one batch of approved ideas each (at most three
-ideas per implementer). Each must:
+Implement approved ideas **one at a time**, in rank order. Spawn one
+`implementer` per idea:
 
-- Read the expanded idea, the decisions file and `concept.md`.
-- Update `prototype/index.html` (and any prototype page it touches) using the
-  design and marketing skills.
-- Update `concept.md`, and `product-marketing.md` when the idea changes the
-  business framing.
-- Write `rounds/<NN>/implementation/<I-XXX>.md` with what changed, files
-  touched and how it was checked.
+- It reads the expanded JSON, `decisions.json` and `concept.md`.
+- It makes the change **inside OpenDesign** (idea project, passed explicitly)
+  and never edits `prototype/index.html`.
+- It writes `rounds/<NN>/implementation/<I-XXX>.json` with the project, run ID,
+  preview URL and checks, then returns an envelope.
+
+When the run finishes, you pull the artifact with `get_artifact` and save it to
+`prototype/index.html`, then append the `conceptEntry` to `concept.md` if the
+implementer did not. Wait for each idea before starting the next: the shared
+project and artifact would collide.
 
 If an approved idea needs alternatives before implementation, use
 `solution-generation` first and let the panel vote on the options.
 
-### 6. Validate and repeat
+### 6. Validate and finalize
 
-Run the prototype gate in `rubrics/validation.md`, then run recon again into
+Run the prototype gate in `rubrics/validation.md`, then recon again into
 `rounds/<NN>/recon-after`. Compare the visual diff and the summary. A regression
 is a new candidate for the next round, not a reason to hide the round.
 
-Update `state.json` (round + 1), append `history.md`, write `decisions.md` and
-`validation.md`, then start the next round.
+Write `rounds/<NN>/validation.json` (`templates/validation.schema.json`), run
+`node scripts/round.mjs validate --idea <slug> --round <NN>`, then
+`node scripts/round.mjs finalize --idea <slug> --round <NN>`: it writes
+`decisions.json`, appends `history.json`, advances `state.json` and commits the
+round. Start the next round.
 
 ## Stop condition
 
@@ -180,10 +185,10 @@ progress.
 - Keep panelists and voters independent. Never paste one report into another
   agent's prompt before it answers.
 - Never invent a vote, score or persona opinion. If a subagent fails, retry
-  once and record the failure in `history.md`.
+  once and record the failure in `history.json`.
 - The majority rule is fixed: majority of valid votes, mean score >= 3.5,
   quorum 14. Do not change it mid-run; if the user asks, record the change in
-  `state.json` and `history.md`.
+  `state.json` and `history.json`.
 - `concept.md` stays the single source of truth. A decision that is only in
   chat or in a votes file is not implemented.
 - Report at every gate: recon ready, panel submitted, tally, approved list,

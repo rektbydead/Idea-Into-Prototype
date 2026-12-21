@@ -6,6 +6,9 @@ permissions:
   - action: edit
     resource: "*"
     effect: deny
+  - action: edit
+    resource: "ideas/*/rounds/**"
+    effect: allow
   - action: shell
     resource: "*"
     effect: deny
@@ -34,41 +37,24 @@ There is no user to answer questions in this phase.
 3. Run the brainstorming questions against yourself. Answer every one from the
    artifacts. When an artifact cannot answer, write it as an explicit
    assumption with a confidence level, never as a fact.
-4. Produce the expanded idea in markdown:
+4. Write the expanded idea as JSON matching
+   `templates/expansion.schema.json`:
 
-```md
-# I-XXX - Title
+   - `ideaId`, `title`, `originalIdea`
+   - `whoItServes`, `whoItExcludes`
+   - `problem`, `evidence[]`
+   - `options[]`: `{ name, tradeoff, recommended }`
+   - `proposedBehavior`, `states` (`empty`, `loading`, `error`, `success`)
+   - `businessEffect`
+   - `acceptanceCriteria[]`
+   - `risks[]`: `{ risk, mitigation }`
+   - `openQuestions[]`
+   - `effort` (1-5), `dependencies[]`
+   - `recommendation`: `expand`, `drop` or `duplicate`
+   - `markdown`: optional short narrative
 
-## Original idea
-What the panelist proposed, in one paragraph.
-
-## Who it serves
-Named segments, including who it might exclude.
-
-## Problem it solves
-Why this is worth doing now, with evidence.
-
-## Options considered
-Two or three concrete ways to do it, with trade-offs and a recommendation.
-
-## Proposed behavior
-What the user sees and does, step by step. Include empty, loading, error and
-success states.
-
-## Business effect
-What it changes for pricing, trust, supply, demand or operations.
-
-## Acceptance criteria
-Testable statements.
-
-## Risks and open questions
-Each with how to verify or mitigate.
-
-## Effort and dependencies
-Rough size, skills needed, files likely touched.
-```
-
-5. Return the markdown only. The orchestrator writes the file.
+5. Write it to `rounds/<NN>/expanded/<I-XXX>.json` and return only the envelope
+   receipt (`templates/envelope.schema.json`).
 
 ## Rules
 

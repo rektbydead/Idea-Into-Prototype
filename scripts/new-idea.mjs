@@ -43,6 +43,9 @@ writeFileSync(
       running: true,
       target: 'prototype/index.html',
       panel: 20,
+      panelMix: null,
+      artifacts: 'json',
+      commit: true,
       vote: { rule: 'majority', quorum: 14, threshold: 3.5 },
       maxRounds: null,
       stopReason: null,
@@ -54,10 +57,22 @@ writeFileSync(
 );
 
 writeFileSync(
-  join(dir, 'panel.md'),
-  `# Panel - ${name}\n\n20 personas from \`personas/panel/\` (see its README for the roster).\n\n## Panel mix\n\n- Chosen mix: _(representative / hybrid / technical / custom - decide with the user before round 1)_\n- Competences swapped: _(persona -> technical competence, keep the identity layer)_\n- Rationale: _(why this mix fits the idea)_\n\n## Market adaptation\n\n> Record here any market adaptation: which regions, religions, languages or\n> migration situations were swapped to match the ICP in \`product-marketing.md\`.\n`,
+  join(dir, 'panel.json'),
+  `${JSON.stringify(
+    {
+      idea: name,
+      slug,
+      mix: null,
+      competencesSwapped: [],
+      rationale: null,
+      marketAdaptation: [],
+      decidedAt: null,
+    },
+    null,
+    2,
+  )}\n`,
 );
 
-writeFileSync(join(dir, 'history.md'), `# Iteration history: ${name}\n`);
+writeFileSync(join(dir, 'history.json'), '[]\n');
 
 console.log(`Created ${dir}`);
