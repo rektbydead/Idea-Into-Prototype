@@ -1,6 +1,6 @@
 ---
 name: Consensus Voting
-description: Deterministic scoring, quorum, tie-breaking and stop criteria for problem and solution votes
+description: Deterministic scoring, quorum, tie-breaking and stop criteria for problem, solution and idea votes
 ---
 
 # Consensus Voting
@@ -32,6 +32,21 @@ average of its criteria, then the mean across agents.
 | impact | 0.15 | Effect on the application as a whole |
 | newRisk | 0.10 | Inverted: `6 - value` |
 
+**Ideas** (candidate ranking, default weights):
+
+| Criterion | Weight | Meaning |
+| --- | --- | --- |
+| expectedValue | 0.4 | How much it improves the app for the segment |
+| confidence | 0.2 | How sure the panelist is, given the evidence |
+| effort | 0.2 | Inverted: `6 - value` |
+| risk | 0.2 | Inverted: `6 - value` |
+
+Ideas are then approved by a separate vote: each panelist votes
+`approve`/`reject` plus a 1-5 score. An idea passes with a majority of valid
+votes (`approvalShare > 0.5`), a mean score `>= 3.5` and at least 14 valid votes.
+If at least 3 voters flag harm, the idea is `hold`, not approved, and goes to a
+second vote that includes the harm notes.
+
 ## Running the tally
 
 ```sh
@@ -42,10 +57,21 @@ node scripts/consensus.mjs problems \
 node scripts/consensus.mjs solutions \
   --input ideas/<slug>/rounds/<NN>/solutions \
   --out   ideas/<slug>/rounds/<NN>/votes-solutions.json
+
+node scripts/consensus.mjs ideas \
+  --input ideas/<slug>/rounds/<NN>/ideas \
+  --out   ideas/<slug>/rounds/<NN>/votes-ideas.json
+
+node scripts/consensus.mjs approvals \
+  --input   ideas/<slug>/rounds/<NN>/votes \
+  --catalog ideas/<slug>/rounds/<NN>/votes-ideas.json \
+  --out     ideas/<slug>/rounds/<NN>/votes-approvals.json \
+  --quorum 14 --threshold 3.5
 ```
 
-Options: `--threshold <n>` (default 4.0), `--quorum <n>` (default 3),
-`--weights impact=0.4,severity=0.3,...`.
+Options: `--threshold <n>` (default 4.0 for problems/solutions, 3.5 for
+ideas/approvals), `--quorum <n>` (default 3 for problems/solutions, 1 for ideas,
+14 for approvals), `--weights impact=0.4,severity=0.3,...`.
 
 ## Reading the output
 
@@ -62,15 +88,19 @@ quorum).
 - For solutions, the **selected** entry per problem is the highest-ranked one
   that passed. Record the runner-up.
 - Entries with no votes are not ranked.
+- For approvals, an entry is implemented only when `decision` is `approved`.
+  `hold` (harm flagged by 3+ voters) goes to a second vote. `rejected` is not
+  implemented, but its dissent is kept for the next round.
 
 ## Tie-breaks (chair)
 
 Applied in order, only at the cut line or for duplicates:
 
-1. Higher `severity` (problems) or `effectiveness` (solutions).
+1. Higher `severity` (problems), `effectiveness` (solutions) or `meanScore`
+   (approvals).
 2. Higher `impact`.
-3. More agents raised it.
-4. Lower `complexity` (solutions).
+3. More agents raised it (or more approvals).
+4. Lower `complexity` (solutions) or lower `effort` (ideas).
 5. Lower lexical ID.
 
 The chair writes the ruling to `decisions.md`; it never re-scores the round.
@@ -83,7 +113,8 @@ above 4. Dissent is information, not a blocker: it goes in `problems.md` /
 
 ## Stop criteria
 
-The loop stops when any of these is true, and validation has passed:
+**Classic review mode** stops when any of these is true, and validation has
+passed:
 
 - No open problem with `passed: true` and `score >= 4.0` remains.
 - The maximum number of rounds (`state.json > maxRounds`, default 3) is reached.
@@ -91,6 +122,11 @@ The loop stops when any of these is true, and validation has passed:
 
 If the maximum is reached with open high-priority problems, say so explicitly in
 the final report instead of declaring success.
+
+**Swarm mode** does not converge by design. It stops only when the user says
+stop, `state.json.running` is false, or a `STOP` file exists at the idea root.
+There is no maximum round. If a round approves nothing, report it and continue
+with a different emphasis; never present a stalled round as progress.
 
 ## Round transitions
 

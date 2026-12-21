@@ -1,0 +1,27 @@
+{
+  "name": "idea-into-prototype",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Multi-agent idea review, consensus and continuous swarm improvement loop.",
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "check:setup": "node scripts/setup.mjs --check",
+    "recon": "node scripts/recon.mjs",
+    "consensus": "node scripts/consensus.mjs",
+    "scaffold": "node scripts/new-idea.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "pixelmatch": "^8.0.0",
+    "playwright": "^1.66.1",
+    "pngjs": "^7.0.0"
+  },
+  "devDependencies": {
+    "@playwright/mcp": "0.0.88",
+    "chrome-devtools-mcp": "1.17.0"
+  }
+}

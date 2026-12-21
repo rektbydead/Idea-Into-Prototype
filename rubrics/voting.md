@@ -35,7 +35,35 @@ Inverted criteria (solutions): `complexity` and `newRisk` contribute `6 - value`
 | impact | 0.15 |
 | newRisk (inverted) | 0.10 |
 
-Override per run with `--weights key=value,...`.
+**Ideas** (candidate ranking)
+
+| Criterion | Weight |
+| --- | --- |
+| expectedValue | 0.4 |
+| confidence | 0.2 |
+| effort (inverted) | 0.2 |
+| risk (inverted) | 0.2 |
+
+Overrides per run with `--weights key=value,...`.
+
+## Approval vote (ideas)
+
+After expansion, every panelist votes on every candidate: `approve` or
+`reject`, plus a 1-5 score and an optional `harmFlag`.
+
+```text
+approvalShare = approvals / (approvals + rejections)
+
+approved = approvalShare > 0.5
+           AND meanScore >= 3.5
+           AND validVotes >= 14
+```
+
+With 20 panelists, that is a strict majority plus a quality floor. If fewer
+than 14 valid votes arrive (more than 6 failures), the round has no valid
+result and is repeated. If 3 or more voters set `harmFlag`, the idea is `hold`
+and goes to a second vote with the harm notes; it is never implemented while
+held.
 
 ## Quorum and threshold
 
@@ -72,11 +100,20 @@ Override per run with `--weights key=value,...`.
 
 For solutions, entries also include `problem` and `rankWithinProblem`.
 
+For ideas, entries include `segment`, `evidence` and the assigned `I-###` ID.
+
+For approvals, entries include `approvals`, `rejections`, `validVotes`,
+`approvalShare`, `meanScore`, `quorumMet`, `majority`, `scoreMet`, `passed`,
+`escalated`, `decision` (`approved` | `rejected` | `hold`), `harmFlags` and
+`rationales`.
+
 ## Selection
 
 - Problems: all passed entries, top 5 by default.
 - Solutions: within each problem group, the highest-ranked passed entry is
   selected; the next one is the runner-up.
+- Ideas: every passed entry (score >= 3.5) is expanded; the approval vote then
+  decides what is implemented. Only `approved` entries are implemented.
 
 ## Tie-breaks
 
@@ -112,7 +149,7 @@ before the next evaluation.
 
 ## Stop criteria
 
-Stop when any is true **and** validation passes:
+**Classic review mode** stops when any is true **and** validation passes:
 
 - No open problem with `passed: true` and `score >= 4.0`.
 - `round >= maxRounds` (default 3).
@@ -120,3 +157,8 @@ Stop when any is true **and** validation passes:
 
 If you stop because of `maxRounds` while high-priority problems remain open, the
 final report must say so. Never present a capped run as a converged one.
+
+**Swarm mode** has no convergence criterion. It runs until the user says stop,
+`state.json.running` is false, or a `STOP` file exists at the idea root. A round
+that approves nothing is reported as such and the next round changes emphasis;
+it is not treated as success.

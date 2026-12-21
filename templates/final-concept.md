@@ -47,6 +47,16 @@ Why this exists, and what success looks like.
 
 - P-00X: reason.
 
+## Ideas implemented
+
+| ID | Idea | Segment served | Score | Round |
+| --- | --- | --- | --- | --- |
+| I-001 | ... | ... | 4.2 | 1 |
+
+### Ideas rejected or held
+
+- I-00X: reason (dissent: ...).
+
 ## Consensus decisions
 
 - {{decision}} - {{votes/score}} - dissent: {{...}}.

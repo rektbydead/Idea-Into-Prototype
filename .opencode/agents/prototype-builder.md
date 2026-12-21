@@ -51,7 +51,16 @@ permissions:
   - action: skill
     resource: cro
     effect: allow
+  - action: skill
+    resource: browser-verification
+    effect: allow
   - action: "open-design_*"
+    resource: "*"
+    effect: allow
+  - action: "playwright_*"
+    resource: "*"
+    effect: allow
+  - action: "chrome-devtools_*"
     resource: "*"
     effect: allow
 ---

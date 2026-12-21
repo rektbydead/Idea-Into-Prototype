@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "idea.schema.json",
+  "title": "Panel idea report",
+  "description": "One panelist's structured ideas for one swarm round.",
+  "type": "object",
+  "required": ["persona", "ideas"],
+  "properties": {
+    "agent": { "type": "string" },
+    "persona": { "type": "string" },
+    "round": { "type": "integer", "minimum": 1 },
+    "background": {
+      "type": "string",
+      "description": "One line on the identity/context lens actually used."
+    },
+    "ideas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "title",
+          "description",
+          "category",
+          "segment",
+          "evidence",
+          "expectedValue",
+          "effort",
+          "risk",
+          "confidence"
+        ],
+        "properties": {
+          "id": { "type": "string", "pattern": "^I-[0-9]{3}$" },
+          "title": { "type": "string", "minLength": 5, "maxLength": 120 },
+          "description": { "type": "string", "minLength": 10 },
+          "category": {
+            "enum": [
+              "feature",
+              "content",
+              "ux",
+              "business",
+              "accessibility",
+              "technical",
+              "performance",
+              "security",
+              "other"
+            ]
+          },
+          "segment": {
+            "type": "string",
+            "minLength": 3,
+            "description": "Who this idea serves. Name the segment, not 'users'."
+          },
+          "evidence": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string" },
+            "description": "Artifact and section, e.g. 'recon.json > pages > index.html > a11y'."
+          },
+          "expectedValue": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "effort": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "risk": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "confidence": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "harmRisk": {
+            "type": "string",
+            "description": "Optional: the segment that could be harmed and how."
+          },
+          "proposedDirection": { "type": "string" }
+        }
+      }
+    }
+  }
+}

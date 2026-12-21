@@ -1,11 +1,19 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "default_agent": "orchestrator",
+  "default_agent": "swarm-orchestrator",
   "mcp": {
     "servers": {
       "open-design": {
         "type": "local",
         "command": ["node", "scripts/od-mcp.mjs"]
+      },
+      "playwright": {
+        "type": "local",
+        "command": ["node", "scripts/pw-mcp.mjs"]
+      },
+      "chrome-devtools": {
+        "type": "local",
+        "command": ["node", "scripts/cdp-mcp.mjs"]
       }
     }
   }

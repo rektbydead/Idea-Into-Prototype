@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "vote.schema.json",
+  "title": "Idea vote report",
+  "description": "One panelist's approve/reject plus score for the candidate ideas.",
+  "type": "object",
+  "required": ["persona", "votes"],
+  "properties": {
+    "agent": { "type": "string" },
+    "persona": { "type": "string" },
+    "round": { "type": "integer", "minimum": 1 },
+    "votes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["ideaId", "decision", "score"],
+        "properties": {
+          "ideaId": { "type": "string", "pattern": "^I-[0-9]{3}$" },
+          "decision": { "enum": ["approve", "reject"] },
+          "score": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "rationale": { "type": "string" },
+          "harmFlag": { "type": "boolean" },
+          "harmNote": { "type": "string" }
+        }
+      }
+    }
+  }
+}

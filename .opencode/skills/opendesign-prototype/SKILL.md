@@ -70,7 +70,10 @@ None of them may add, remove or change a feature from the approved concept.
    screens.
 7. Save the artifact to `ideas/<slug>/prototype/index.html`. Keep it
    self-contained: inline CSS/JS, no build step, no required network access.
-8. Run the acceptance checklist and report each item as pass, fail or N/A.
+8. When browser access is available, run a short smoke test with the
+   `browser-verification` skill: open the file, walk one core flow, resize to
+   390/768/1440, and read console and network. Record what was checked.
+9. Run the acceptance checklist and report each item as pass, fail or N/A.
 
 ## Acceptance checklist
 
