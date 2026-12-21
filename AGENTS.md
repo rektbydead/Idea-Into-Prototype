@@ -57,7 +57,8 @@ ideas/<slug>/
 
 - `concept.md` is the single source of truth for the current version of the idea.
 - `history.md` is append-only: one entry per round with decisions and changes.
-- `panel.md` records the 20 personas used and any market adaptation.
+- `panel.md` records the 20 personas used, the technical-depth mix chosen at
+  the start and any market adaptation.
 - Never edit files inside another idea's folder.
 
 ## Non-negotiable rules
@@ -94,7 +95,10 @@ ideas/<slug>/
 12. **Panel diversity.** The 20 personas differ by region, culture, religion,
     language, age, ability, digital literacy and migration status, and each also
     carries a stakeholder competence. They are lenses, not stereotypes, and
-    their output is never presented as user research.
+    their output is never presented as user research. Before round 1 the
+    orchestrator asks the user how technically deep the panel should be
+    (representative, hybrid or technical) and records the choice in `panel.md`;
+    the diversity coverage rules always survive that choice.
 13. **Skills first.** Before a phase, load the skill mapped to it in the table
     below. If no existing skill fits, record why in `history.md` before
     improvising.

@@ -35,6 +35,7 @@ ideas/<slug>/
 
 | Phase | Who | Gate to continue |
 | --- | --- | --- |
+| Panel setup | `swarm-orchestrator` asks the user once | `panel.md` records the technical-depth mix |
 | Recon | orchestrator runs `scripts/recon.mjs` | `recon.json` exists and every page was visited or the failure is recorded |
 | Recon opinion | one `recon-analyst` subagent | `recon-opinion.json` exists, schema-valid, every priority cites evidence |
 | Panel | 20 `panelist` subagents, parallel | 20 reports saved and schema-valid |
@@ -44,6 +45,22 @@ ideas/<slug>/
 | Approval tally | `scripts/consensus.mjs approvals --quorum 14 --threshold 3.5` | every idea has `approved`, `rejected` or `hold` |
 | Implement | `implementer` subagents, batches of 3 | each approved idea has an implementation note |
 | Validate | orchestrator | prototype gate passes; recon after recorded; browser check recorded or waived with a reason |
+
+## Panel setup
+
+Ask once per idea, after the brief is approved and before round 1 (ask again
+only if the ICP in `product-marketing.md` changes). One question, multiple
+choice plus a free-form option:
+
+> How should the 20 personas be profiled?
+> - **A. Representative** - focus on end users; about 6 with a professional competence.
+> - **B. Hybrid (recommended)** - keep the diversity, raise 8-10 personas to a technical competence (UI/UX, accessibility, frontend, design systems, content) so they can argue for a concrete UI.
+> - **C. Technical** - majority design/product/engineering, a small representative minority, for prototypes whose main goal is interface quality.
+> - **D. Custom** - the user names the mix.
+
+Record in `panel.md`: the chosen mix, which personas swapped competence, and
+the rationale. The choice changes competences only, never identities, and the
+coverage rules in `personas/panel/README.md` always survive it.
 
 ## Spawn templates
 

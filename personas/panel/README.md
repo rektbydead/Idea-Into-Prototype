@@ -37,6 +37,22 @@ Keep the 20 archetypes. When an idea targets another country or audience,
 replace regions, religions, languages and migration patterns using the ICP in
 `product-marketing.md`. Document the swap in `ideas/<slug>/panel.md`.
 
+## Technical depth
+
+Before round 1 the swarm orchestrator asks how technically deep the panel
+should be, and records the answer in `ideas/<slug>/panel.md`:
+
+| Mix | Professional competences | Best for |
+| --- | --- | --- |
+| Representative | ~6 of 20 | Understanding real users and trust |
+| Hybrid (default) | 8-10, including UI/UX, accessibility, frontend and content | Prototypes where both reach and interface quality matter |
+| Technical | majority design, product and engineering | Prototypes whose main goal is the best possible UI |
+
+Swapping competences never touches the identity layer (region, culture,
+religion, language, age, ability, migration status), and every mix still obeys
+the coverage rules below. A technical persona is still a lens, not a
+stereotype, and still cites evidence.
+
 ## Coverage rules
 
 - At least 8 regions or context zones, including one island or remote area when

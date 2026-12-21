@@ -55,7 +55,7 @@ writeFileSync(
 
 writeFileSync(
   join(dir, 'panel.md'),
-  `# Panel - ${name}\n\n20 personas from \`personas/panel/\` (see its README for the roster).\n\n> Record here any market adaptation: which regions, religions, languages or\n> migration situations were swapped to match the ICP in \`product-marketing.md\`.\n`,
+  `# Panel - ${name}\n\n20 personas from \`personas/panel/\` (see its README for the roster).\n\n## Panel mix\n\n- Chosen mix: _(representative / hybrid / technical / custom - decide with the user before round 1)_\n- Competences swapped: _(persona -> technical competence, keep the identity layer)_\n- Rationale: _(why this mix fits the idea)_\n\n## Market adaptation\n\n> Record here any market adaptation: which regions, religions, languages or\n> migration situations were swapped to match the ICP in \`product-marketing.md\`.\n`,
 );
 
 writeFileSync(join(dir, 'history.md'), `# Iteration history: ${name}\n`);

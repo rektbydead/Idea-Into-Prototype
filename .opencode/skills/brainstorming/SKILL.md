@@ -59,6 +59,9 @@ answers, and never reopen what they already decided.
 - Prior art they have seen, loved or hated.
 - Current state: what exists, what they tried.
 - The details they care about.
+- The panel profile: how technically deep the 20 personas should be
+  (representative, hybrid or technical), since that decides who can argue for
+  a concrete UI. The diversity coverage rules survive any choice.
 
 ## Lay out the approaches
 
